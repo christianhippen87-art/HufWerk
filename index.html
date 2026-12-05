@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HufWerk Stallmanagement</title>
+  <!-- HufWerk LIVE v2.0 -->
+  <meta name="theme-color" content="#000000" />
+  <meta name="application-name" content="HufWerk" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="HufWerk" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icons/favicon-64.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #000000;
+      --card: #09090b;
+      --card-alt: #111114;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #27272a;
+
+      --basics-bg: rgba(59, 130, 246, 0.14);
+      --basics-border: #3b82f6;
+      --basics-text: #93c5fd;
+      --basics-badge: #2563eb;
+
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --amber-border: #f59e0b;
+      --amber-text: #fcd34d;
+      --amber-badge: #d97706;
+
+      --pink-bg: rgba(236, 72, 153, 0.15);
+      --pink-border: #ec4899;
+      --pink-text: #f9a8d4;
+      --pink-badge: #db2777;
+
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --green-border: #22c55e;
+      --green-text: #86efac;
+      --green-badge: #16a34a;
+
+      --stallion-bg: rgba(168, 85, 247, 0.14);
+      --stallion-border: #a855f7;
+      --stallion-text: #d8b4fe;
+
+      --warn-bg: rgba(239, 68, 68, 0.14);
+      --warn-border: #ef4444;
+      --warn-text: #fca5a5;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 12px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .title-group h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .title-group p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .controls-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .lang-bar, .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lang-bar {
+      background: #000000;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .lang-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-right: 4px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lang-btn.active-lang {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #3b82f6;
+    }
+
+    button.tool-btn {
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.tool-btn.active-filter {
+      background: #f8fafc;
+      color: #0f172a;
+      border-color: #f8fafc;
+    }
+
+    button.reset-btn {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    button.admin-toggle-btn {
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    button.admin-toggle-btn.unlocked {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #3b82f6;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: var(--card);
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .legend-title {
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .pill-blue { background: var(--basics-bg); color: var(--basics-text); border: 1.5px solid var(--basics-border); }
+    .pill-amber { background: var(--amber-bg); color: var(--amber-text); border: 1.5px solid var(--amber-border); }
+    .pill-pink { background: var(--pink-bg); color: var(--pink-text); border: 1.5px solid var(--pink-border); }
+    .pill-green { background: var(--green-bg); color: var(--green-text); border: 1.5px solid var(--green-border); }
+    .pill-purple { background: var(--stallion-bg); color: var(--stallion-text); border: 1.5px solid var(--stallion-border); }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot-blue { background: var(--basics-border); }
+    .dot-amber { background: var(--amber-border); }
+    .dot-pink { background: var(--pink-border); }
+    .dot-green { background: var(--green-border); }
+    .dot-purple { background: var(--stallion-border); }
+
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .section-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* 1. Boxen */
+    .stall-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stall-row-block {
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .stall-row-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      position: sticky;
+      left: 0;
+    }
+
+    .stall-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .stall-grid.row-top { grid-template-columns: repeat(5, minmax(88px, 1fr)); }
+    .stall-grid.row-mid { grid-template-columns: repeat(4, minmax(88px, 1fr)); }
+    .stall-grid.row-bot { grid-template-columns: repeat(8, minmax(88px, 1fr)); }
+
+    .box {
+      border-radius: 11px;
+      padding: 10px 6px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 2px solid var(--stallion-border);
+      background: var(--stallion-bg);
+      color: var(--stallion-text);
+      min-height: 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .box span.type-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      margin-top: 2px;
+      opacity: 0.9;
+    }
+
+    .box.wallach {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-text);
+    }
+
+    .box.empty {
+      background: rgba(255, 255, 255, 0.02);
+      border: 2px dashed #334155;
+      color: #64748b;
+      font-weight: 500;
+      font-size: 0.8rem;
+    }
+
+    .box.editable-box { cursor: pointer; }
+
+    .edit-badge {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      font-size: 0.66rem;
+      background: rgba(17, 17, 20, 0.95);
+      color: #93c5fd;
+      border: 1px solid #3b82f6;
+      border-radius: 5px;
+      padding: 1px 4px;
+    }
+
+    .warning-banner {
+      margin-top: 12px;
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    /* 2. Führanlage */
+    .walker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .walker-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--card-alt);
+    }
+
+    .walker-card h3 {
+      font-size: 0.96rem;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+    }
+
+    .group-badge {
+      background: #2563eb;
+      color: #fff;
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .horse-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      border: 1.5px solid var(--stallion-border);
+      background: var(--stallion-bg);
+      color: var(--stallion-text);
+    }
+
+    .chip.wallach {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-text);
+    }
+
+    .walker-notes {
+      margin-top: 9px;
+      font-size: 0.8rem;
+      color: #e2e8f0;
+      background: rgba(17, 17, 20, 0.85);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .rules-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .rule-box {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .rule-box strong { display: block; margin-bottom: 3px; color: #ffffff; }
+
+    /* 3. BASICS & 4. EXTRAS – IMMER SICHTBARES FLEX/GRID */
+    .tasks-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    @media (min-width: 960px) {
+      .tasks-wrapper {
+        display: grid;
+        grid-template-columns: 330px 1fr;
+        align-items: start;
+      }
+    }
+
+    .extras-columns {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .extras-columns {
+        grid-template-columns: repeat(3, 1fr);
+        align-items: start;
+      }
+      .extras-columns.single-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .prio-column {
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .prio-group-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .prio-title-amber { background: var(--amber-bg); color: var(--amber-text); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .prio-title-pink { background: var(--pink-bg); color: var(--pink-text); border: 1px solid rgba(236, 72, 153, 0.35); }
+    .prio-title-green { background: var(--green-bg); color: var(--green-text); border: 1px solid rgba(34, 197, 94, 0.35); }
+
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 11px;
+      min-height: 48px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--card-alt);
+      cursor: pointer;
+    }
+
+    .task-item.cat-basics { background: var(--basics-bg); border-color: var(--basics-border); color: var(--basics-text); }
+    .task-item.cat-amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-text); }
+    .task-item.cat-pink { background: var(--pink-bg); border-color: var(--pink-border); color: var(--pink-text); }
+    .task-item.cat-green { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
+
+    .task-item input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: #22c55e;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-content {
+      flex: 1;
+      font-size: 0.86rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .task-sub {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 500;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .custom-tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 800;
+      background: rgba(59, 130, 246, 0.25);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.5);
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-left: 5px;
+    }
+
+    .task-badge {
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .badge-basics { background: var(--basics-badge); color: #fff; }
+    .badge-amber { background: var(--amber-badge); color: #fff; }
+    .badge-pink { background: var(--pink-badge); color: #fff; }
+    .badge-green { background: var(--green-badge); color: #fff; }
+
+    .task-item.checked { opacity: 0.48; }
+    .task-item.checked .task-content { text-decoration: line-through; }
+    .hidden-by-filter { display: none !important; }
+
+    .progress-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      width: 85px;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #22c55e;
+      width: 0%;
+    }
+
+    /* Admin */
+    .admin-panel {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1.5px solid #3b82f6;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .admin-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .admin-panel-title { font-size: 0.88rem; font-weight: 800; color: #93c5fd; }
+    .admin-form { display: flex; flex-direction: column; gap: 10px; }
+    .admin-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .admin-input, .admin-select {
+      background: #000000;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+
+    .admin-input { flex: 1; min-width: 160px; }
+    .admin-add-btn {
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .delete-task-btn {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 3px 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+    .hw-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #16a34a; color: #fff;
+      font-weight: 700; padding: 12px 18px; border-radius: 12px; z-index: 9999; display: none; box-shadow: 0 6px 24px rgba(0,0,0,.6); }
+    .hw-toast.show { display: block; }
+    .conn-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 700; padding: 6px 10px;
+      border-radius: 999px; border: 1px solid var(--border); color: var(--muted); background: #000; }
+    .conn-pill .conn-dot { width: 9px; height: 9px; border-radius: 50%; background: #64748b; }
+    .conn-live { color: #86efac; border-color: #166534; } .conn-live .conn-dot { background: #22c55e; box-shadow: 0 0 8px #22c55e; animation: hwpulse 2s infinite; }
+    .conn-off { color: #fca5a5; border-color: #7f1d1d; } .conn-off .conn-dot { background: #ef4444; }
+    .conn-demo { color: #fcd34d; border-color: #78350f; } .conn-demo .conn-dot { background: #f59e0b; }
+    .conn-sync { font-weight: 500; color: var(--muted); }
+    @keyframes hwpulse { 50% { opacity: .45; } }
+    @media (prefers-reduced-motion: reduce) { .conn-live .conn-dot { animation: none; } }
+    .done-by { display: inline-block; width: 100%; font-size: 0.72rem; font-weight: 700; color: #86efac; margin-top: 3px; text-decoration: none; }
+    .task-item.checked .done-by { text-decoration: none; }
+    .notes-form { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .notes-form .admin-input { flex: 1 1 220px; }
+    .notes-list, .log-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .note-item { position: relative; background: var(--card-alt); border: 1px solid var(--border); border-left: 4px solid #f59e0b;
+      border-radius: 12px; padding: 10px 40px 10px 12px; }
+    .note-text { font-size: 0.95rem; color: #fff; overflow-wrap: anywhere; }
+    .note-meta { font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
+    .note-empty { color: var(--muted); font-size: 0.9rem; }
+    .note-del { position: absolute; top: 8px; right: 8px; background: transparent; border: 1px solid #7f1d1d; color: #fca5a5;
+      border-radius: 8px; width: 28px; height: 28px; cursor: pointer; }
+    .log-list li { font-size: 0.82rem; color: #cbd5e1; border-bottom: 1px solid var(--border); padding-bottom: 6px; overflow-wrap: anywhere; }
+    .log-when { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .modal-box {
+      background: #09090b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .modal-box h3 { font-size: 1.1rem; margin-bottom: 6px; color: #fff; }
+    .modal-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+    .modal-field { margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
+    .modal-field label { font-size: 0.78rem; font-weight: 700; color: #cbd5e1; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1 id="uiTitle">HufWerk | Stallmanagement</h1>
+        <p id="uiSubtitle">Tagesablauf, Boxen &amp; Führanlage – alle Aufgaben sofort sichtbar.</p>
+      </div>
+
+      <div class="controls-right">
+        <div class="lang-bar">
+          <span class="lang-label" id="uiLangLabel">Sprache:</span>
+          <button type="button" class="lang-btn active-lang" data-lang="de">🇩🇪 Deutsch</button>
+          <button type="button" class="lang-btn" data-lang="ru">🇷🇺 Русский</button>
+          <button type="button" class="lang-btn" data-lang="en">🇬🇧 English</button>
+          <button type="button" class="lang-btn" data-lang="pl">🇵🇱 Polski</button>
+          <button type="button" class="lang-btn" data-lang="ro">🇷🇴 Română</button>
+        </div>
+
+        <div class="toolbar">
+          <button type="button" class="tool-btn filter-btn active-filter" data-filter="all" id="uiFilterAll">Alle</button>
+          <button type="button" class="tool-btn filter-btn" data-filter="basics" id="uiFilterBasics">Blau (Basics)</button>
+          <button type="button" class="tool-btn filter-btn" data-filter="amber" id="uiFilterAmber">Amber (Prio 1)</button>
+          <button type="button" class="tool-btn filter-btn" data-filter="pink" id="uiFilterPink">Rosa (Prio 2)</button>
+          <button type="button" class="tool-btn filter-btn" data-filter="green" id="uiFilterGreen">Grün (Prio 3)</button>
+          <button type="button" class="tool-btn admin-toggle-btn" id="adminToggleBtn">🔒 Arbeitgeber-Modus</button>
+          <button type="button" class="tool-btn reset-btn" id="resetChecks">Haken zurücksetzen</button>
+        </div>
+        <div class="toolbar">
+          <span class="conn-pill conn-wait" id="connPill"><span class="conn-dot"></span><span class="conn-txt">…</span> <span class="conn-sync" id="lastSync"></span></span>
+          <button type="button" class="tool-btn" id="nameBtn">👤 ?</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="legend">
+      <span class="legend-title" id="uiLegendTitle">Farben:</span>
+      <span class="pill pill-blue"><span class="dot dot-blue"></span> <span id="uiLegendBasics">Basics (Täglich)</span></span>
+      <span class="pill pill-amber"><span class="dot dot-amber"></span> <span id="uiLegendAmber">Prio 1 (Sofort / Wichtig)</span></span>
+      <span class="pill pill-pink"><span class="dot dot-pink"></span> <span id="uiLegendPink">Prio 2 (Regelmäßig)</span></span>
+      <span class="pill pill-green"><span class="dot dot-green"></span> <span id="uiLegendGreen">Prio 3 (Absprache / Wallache)</span></span>
+      <span class="pill pill-purple"><span class="dot dot-purple"></span> <span id="uiLegendPurple">Hengste</span></span>
+    </div>
+
+    <!-- 1. Boxenaufteilung -->
+    <section class="section">
+      <div class="section-header">
+        <h2 id="uiSecBoxes">1. Boxenaufteilung</h2>
+        <span class="section-sub" id="uiSecBoxesSub">Grün = Wallache • Violett = Hengste</span>
+      </div>
+
+      <div class="stall-rows" id="stallRowsContainer">
+        <div class="stall-row-block">
+          <div class="stall-row-label">Obere Reihe</div>
+          <div class="stall-grid row-top">
+            <div class="box empty">Freie Box</div>
+            <div class="box">Toto<span class="type-tag">Hengst</span></div>
+            <div class="box">Tom<span class="type-tag">Hengst</span></div>
+            <div class="box">Goldy<span class="type-tag">Hengst</span></div>
+            <div class="box empty">Freie Box</div>
+          </div>
+        </div>
+        <div class="stall-row-block">
+          <div class="stall-row-label">Mittlere Reihe</div>
+          <div class="stall-grid row-mid">
+            <div class="box empty">Freie Box</div>
+            <div class="box">Leider Geil<span class="type-tag">Hengst</span></div>
+            <div class="box">Robbie<span class="type-tag">Hengst</span></div>
+            <div class="box empty">Freie Box</div>
+          </div>
+        </div>
+        <div class="stall-row-block">
+          <div class="stall-row-label">Untere Reihe (8er-Trakt)</div>
+          <div class="stall-grid row-bot">
+            <div class="box">Zucki<span class="type-tag">Hengst</span></div>
+            <div class="box">Rosi<span class="type-tag">Hengst</span></div>
+            <div class="box wallach">Freddy<span class="type-tag">Wallach</span></div>
+            <div class="box wallach">Swan<span class="type-tag">Wallach</span></div>
+            <div class="box wallach">Quiero<span class="type-tag">Wallach</span></div>
+            <div class="box wallach">Stretta<span class="type-tag">Wallach</span></div>
+            <div class="box wallach">Jollo<span class="type-tag">Wallach</span></div>
+            <div class="box empty">Freie Box</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="warning-banner">
+        <span id="uiWarnOk">✅ Wallache dürfen nebeneinander stehen / laufen</span>
+        <span id="uiWarnNo">⚠️ Hengste NICHT nebeneinander (!!)</span>
+      </div>
+    </section>
+
+    <!-- 2. Führanlage -->
+    <section class="section">
+      <div class="section-header">
+        <h2 id="uiSecWalker">2. Führanlage (3 oder 4 Runden möglich)</h2>
+        <span class="section-sub" id="uiSecWalkerSub">Maximal 75 Min. → Wecker auf 50 Min. stellen!</span>
+      </div>
+
+      <div class="walker-grid">
+        <div class="walker-card">
+          <h3><span class="group-badge">1</span> <span id="uiGrp1">Gruppe 1 (3 Hengste)</span></h3>
+          <div class="horse-chips">
+            <span class="chip">Toto</span>
+            <span class="chip">Leider Geil</span>
+            <span class="chip">Tom</span>
+          </div>
+        </div>
+
+        <div class="walker-card">
+          <h3><span class="group-badge">2</span> <span id="uiGrp2">Gruppe 2 (3 Hengste)</span></h3>
+          <div class="horse-chips">
+            <span class="chip">Goldy</span>
+            <span class="chip">Robbie</span>
+            <span class="chip">Rosi</span>
+          </div>
+        </div>
+
+        <div class="walker-card">
+          <h3><span class="group-badge">3</span> <span id="uiGrp3">Gruppe 3 (6er-Gruppe)</span></h3>
+          <div class="horse-chips">
+            <span class="chip wallach">Freddy</span>
+            <span class="chip wallach">Swan</span>
+            <span class="chip wallach">Quiero</span>
+            <span class="chip wallach">Stretta</span>
+            <span class="chip wallach">Jollo</span>
+            <span class="chip">Zucki</span>
+          </div>
+          <div class="walker-notes" id="uiGrp3Note">
+            <strong>Wichtig:</strong> Die 6 müssen immer GENAU so zusammen! <strong>Zucki zuletzt rein / Freddy zuerst</strong>.
+          </div>
+        </div>
+      </div>
+
+      <div class="rules-row">
+        <div class="rule-box" id="uiRule4">
+          <strong>Bei 4 Runden:</strong> Immer 3 Pferde pro Runde, egal wer! (Hengste nicht nebeneinander)
+        </div>
+        <div class="rule-box" id="uiRule3">
+          <strong>Bei 3 Runden:</strong> 2 × 3 Pferde und 1 × 6 Pferde (Gruppe 3 genau wie oben zusammen).
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BASICS & 4. EXTRAS (Fest im HTML verankert – funktioniert in JEDEM Viewer!) -->
+    <div class="tasks-wrapper">
+      <section class="section" id="basicsSection">
+        <div class="section-header">
+          <h2 id="uiSecBasics">3. BASICS (Täglich)</h2>
+          <div class="progress-bar-wrap">
+            <span id="basicsCount">0/9</span>
+            <div class="progress-track"><div class="progress-fill" id="basicsBar"></div></div>
+          </div>
+        </div>
+        <ul class="task-list" id="basicsList">
+          <li class="task-item cat-basics" data-id="b1" data-cat="basics"><input type="checkbox"><div class="task-content"><span class="t-main">Tränken + Tröge kontrollieren</span></div><span class="task-badge badge-basics">Basics</span></li>
+          <li class="task-item cat-basics" data-id="b2" data-cat="basics"><input type="checkbox"><div class="task-content"><span class="t-main">Misten, einstreuen, Heu füttern</span></div><span class="task-badge badge-basics">Basics</span></li>
+          <li class="task-item cat-basics" data-id="b3" data-cat="basics"><input type="checkbox"><div class="task-content"><span class="t-main">Pferde in Führanlage</span><span class="task-sub">NICHT länger als 75 min (!!) → Wecker auf 50 min</span></div><span class="task-badge badge-basics">Basics</span></li>
+          <li class="task-item cat-basics" data-id="b4" data-cat="basics"><input type="checkbox"><div class="task-content"><span class="t-main">Katzenboxen (fegen, Wasser, Klo frisch, Futter auffüllen)</span></div><span class="task-badge badge-basics">Basics</span></li>
+          <li class="task-item cat-basics" data-id="b5" data-cat="basics"><input type="checkbox"><div class="task-content"><span class="t-main">Stallgasse/Weg kehren</span></div><span class="task-badge badge-basics">Basics</span></li>
+          <li class="task-item cat-basics" data-id="b6" data-cat="basics"><input type="checkbox"><div class="task-content"><span class="t-main">Führanlage kehren</span></div><span class="task-badge badge-basics">Basics</span></li>
+          <li class="task-item cat-basics" data-id="b7" data-cat="basics"><input type="checkbox"><div class="task-content"><span class="t-main">Mist aufschieben</span><span class="task-sub">Auch in Stallgasse!</span></div><span class="task-badge badge-basics">Basics</span></li>
+          <li class="task-item cat-basics" data-id="b8" data-cat="basics"><input type="checkbox"><div class="task-content"><span class="t-main">Hof kehren (Vorscheune, Führanlage &amp; Wege)</span></div><span class="task-badge badge-basics">Basics</span></li>
+          <li class="task-item cat-basics" data-id="b9" data-cat="basics"><input type="checkbox"><div class="task-content"><span class="t-main">Hundeboxen</span></div><span class="task-badge badge-basics">Basics</span></li>
+        </ul>
+      </section>
+
+      <section class="section" id="extrasSection">
+        <div class="section-header">
+          <h2 id="uiSecExtras">4. EXTRAS (Nach Priorität)</h2>
+          <div class="progress-bar-wrap">
+            <span id="extrasCount">0/25</span>
+            <div class="progress-track"><div class="progress-fill" id="extrasBar"></div></div>
+          </div>
+        </div>
+
+        <div class="admin-panel" id="adminPanel" style="display: none;">
+          <div class="admin-panel-header">
+            <span class="admin-panel-title">🔓 Arbeitgeber-Bereich: Neue Extra-Aufgabe eintragen</span>
+            <button type="button" class="tool-btn" id="changePinBtn" style="padding: 4px 9px; font-size: 0.75rem;">PIN ändern</button>
+          </div>
+          <form class="admin-form" id="addExtraForm">
+            <div class="admin-row">
+              <input type="text" id="newExtraText" class="admin-input" placeholder="Neue Extra-Aufgabe eingeben..." required />
+              <select id="newExtraCat" class="admin-select">
+                <option value="amber">Amber – Prio 1 (Wichtig)</option>
+                <option value="pink">Rosa – Prio 2 (Regelmäßig)</option>
+                <option value="green" selected>Grün – Prio 3 (Absprache)</option>
+              </select>
+            </div>
+            <div class="admin-row">
+              <input type="text" id="newExtraSub" class="admin-input" placeholder="Optionaler Zusatzhinweis..." />
+              <button type="submit" class="admin-add-btn">+ Speichern &amp; hinzufügen</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="extras-columns" id="extrasGroupedContainer">
+          <div class="prio-column prio-block" data-cat="amber">
+            <div class="prio-group-title prio-title-amber" id="uiPrioAmber">Priorität 1 – Täglich / Wichtig</div>
+            <ul class="task-list" id="listAmber">
+              <li class="task-item cat-amber" data-id="e1" data-cat="amber"><input type="checkbox"><div class="task-content"><span class="t-main">Hundespaziergang (EINZELN!)</span></div><span class="task-badge badge-amber">Prio 1</span></li>
+              <li class="task-item cat-amber" data-id="e2" data-cat="amber"><input type="checkbox"><div class="task-content"><span class="t-main">Katzen raus lassen</span></div><span class="task-badge badge-amber">Prio 1</span></li>
+              <li class="task-item cat-amber" data-id="e3" data-cat="amber"><input type="checkbox"><div class="task-content"><span class="t-main">Hunde füttern (in Box, 3/4 Std. drin lassen)</span></div><span class="task-badge badge-amber">Prio 1</span></li>
+              <li class="task-item cat-amber" data-id="e4" data-cat="amber"><input type="checkbox"><div class="task-content"><span class="t-main">Abwaschplatz sauber</span></div><span class="task-badge badge-amber">Prio 1</span></li>
+              <li class="task-item cat-amber" data-id="e14" data-cat="amber"><input type="checkbox"><div class="task-content"><span class="t-main">Telefonisch erreichbar sein</span></div><span class="task-badge badge-amber">Prio 1</span></li>
+              <li class="task-item cat-amber" data-id="e17" data-cat="amber"><input type="checkbox"><div class="task-content"><span class="t-main">Post holen &amp; rein holen</span></div><span class="task-badge badge-amber">Prio 1</span></li>
+              <li class="task-item cat-amber" data-id="e19" data-cat="amber"><input type="checkbox"><div class="task-content"><span class="t-main">Wäsche: Pferdedecken, Katzendecken, Gamaschen etc.</span><span class="task-sub">→ immer checken</span></div><span class="task-badge badge-amber">Prio 1</span></li>
+            </ul>
+          </div>
+
+          <div class="prio-column prio-block" data-cat="pink">
+            <div class="prio-group-title prio-title-pink" id="uiPrioPink">Priorität 2 – Regelmäßig</div>
+            <ul class="task-list" id="listPink">
+              <li class="task-item cat-pink" data-id="e5" data-cat="pink"><input type="checkbox"><div class="task-content"><span class="t-main">Überall fegen / kehren</span></div><span class="task-badge badge-pink">Regelmäßig</span></li>
+              <li class="task-item cat-pink" data-id="e6" data-cat="pink"><input type="checkbox"><div class="task-content"><span class="t-main">Spinnweben weg</span></div><span class="task-badge badge-pink">Regelmäßig</span></li>
+              <li class="task-item cat-pink" data-id="e7" data-cat="pink"><input type="checkbox"><div class="task-content"><span class="t-main">Mülltonnen</span></div><span class="task-badge badge-pink">Regelmäßig</span></li>
+              <li class="task-item cat-pink" data-id="e9" data-cat="pink"><input type="checkbox"><div class="task-content"><span class="t-main">Reithalle Wasser + Klo</span></div><span class="task-badge badge-pink">Regelmäßig</span></li>
+              <li class="task-item cat-pink" data-id="e10" data-cat="pink"><input type="checkbox"><div class="task-content"><span class="t-main">Reithalle abäppeln</span></div><span class="task-badge badge-pink">Regelmäßig</span></li>
+              <li class="task-item cat-pink" data-id="e11" data-cat="pink"><input type="checkbox"><div class="task-content"><span class="t-main">Hundehaufen einsammeln</span></div><span class="task-badge badge-pink">Regelmäßig</span></li>
+              <li class="task-item cat-pink" data-id="e12" data-cat="pink"><input type="checkbox"><div class="task-content"><span class="t-main">Kette ölen</span></div><span class="task-badge badge-pink">Regelmäßig</span></li>
+              <li class="task-item cat-pink" data-id="e15" data-cat="pink"><input type="checkbox"><div class="task-content"><span class="t-main">Kante nachziehen (auch oben über Misthaufen)</span></div><span class="task-badge badge-pink">Regelmäßig</span></li>
+              <li class="task-item cat-pink" data-id="e18" data-cat="pink"><input type="checkbox"><div class="task-content"><span class="t-main">Katzenboxen putzen</span></div><span class="task-badge badge-pink">Regelmäßig</span></li>
+              <li class="task-item cat-pink" data-id="e20" data-cat="pink"><input type="checkbox"><div class="task-content"><span class="t-main">Näpfe tauschen</span></div><span class="task-badge badge-pink">Regelmäßig</span></li>
+              <li class="task-item cat-pink" data-id="e21" data-cat="pink"><input type="checkbox"><div class="task-content"><span class="t-main">Spülmaschine &amp; Sieb</span></div><span class="task-badge badge-pink">Regelmäßig</span></li>
+              <li class="task-item cat-pink" data-id="e22" data-cat="pink"><input type="checkbox"><div class="task-content"><span class="t-main">Stallküche sauber halten</span></div><span class="task-badge badge-pink">Regelmäßig</span></li>
+              <li class="task-item cat-pink" data-id="e23" data-cat="pink"><input type="checkbox"><div class="task-content"><span class="t-main">Decken bei Hunden &amp; Katzen wechseln</span></div><span class="task-badge badge-pink">Regelmäßig</span></li>
+              <li class="task-item cat-pink" data-id="e24" data-cat="pink"><input type="checkbox"><div class="task-content"><span class="t-main">Grasmixsäcke auf Stallgasse verteilen</span></div><span class="task-badge badge-pink">Regelmäßig</span></li>
+              <li class="task-item cat-pink" data-id="e25" data-cat="pink"><input type="checkbox"><div class="task-content"><span class="t-main">Futterwagen auffüllen</span></div><span class="task-badge badge-pink">Regelmäßig</span></li>
+            </ul>
+          </div>
+
+          <div class="prio-column prio-block" data-cat="green">
+            <div class="prio-group-title prio-title-green" id="uiPrioGreen">Priorität 3 – Nach Absprache</div>
+            <ul class="task-list" id="listGreen">
+              <li class="task-item cat-green" data-id="e8" data-cat="green"><input type="checkbox"><div class="task-content"><span class="t-main">Sprengen</span></div><span class="task-badge badge-green">Absprache</span></li>
+              <li class="task-item cat-green" data-id="e13" data-cat="green"><input type="checkbox"><div class="task-content"><span class="t-main">Pferde extra füttern</span></div><span class="task-badge badge-green">Absprache</span></li>
+              <li class="task-item cat-green" data-id="e16" data-cat="green"><input type="checkbox"><div class="task-content"><span class="t-main">Vorne Klo, Futter, Wasser</span></div><span class="task-badge badge-green">Absprache</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="tasks-wrapper" style="margin-top: 14px;">
+      <section class="section" id="notesSection">
+        <div class="section-header"><h2 id="uiSecNotes">5. Meldungen &amp; Notizen</h2></div>
+        <form class="notes-form" id="noteForm">
+          <input type="text" id="noteInput" class="admin-input" maxlength="200" placeholder="Meldung eingeben…" />
+          <button type="submit" class="admin-add-btn" id="noteAddBtn">Senden</button>
+        </form>
+        <ul class="notes-list" id="notesList"></ul>
+      </section>
+      <section class="section" id="logPanel" style="display: none;">
+        <div class="section-header"><h2>Letzte Aktivitäten</h2><span class="section-sub">nur im Arbeitgeber-Modus sichtbar</span></div>
+        <ul class="log-list" id="logList"></ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- Name -->
+  <div class="modal-backdrop" id="nameModal">
+    <div class="modal-box">
+      <h3 id="nameTitle">Wie heißt du?</h3>
+      <p id="nameHint">Dein Name wird bei erledigten Aufgaben angezeigt.</p>
+      <input type="text" id="nameInput" class="admin-input" style="width: 100%;" maxlength="30" autocomplete="name" placeholder="Name" />
+      <div class="modal-actions">
+        <button type="button" class="admin-add-btn" id="nameSaveBtn">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN Modal -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal-box">
+      <h3>Arbeitgeber-Zugang entsperren</h3>
+      <p>Bitte Arbeitgeber-PIN eingeben. <span id="pinDefaultHint">(Standard-PIN: <strong>1234</strong>)</span></p>
+      <input type="password" inputmode="numeric" id="pinInput" class="admin-input" style="width: 100%;" placeholder="PIN eingeben..." />
+      <div id="pinError" style="color: #fca5a5; font-size: 0.8rem; margin-top: 6px; display: none;">Falsche PIN!</div>
+      <div class="modal-actions">
+        <button type="button" class="tool-btn" id="pinCancelBtn">Abbrechen</button>
+        <button type="button" class="admin-add-btn" id="pinConfirmBtn">Entsperren</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset-Bestätigung -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-box">
+      <h3 id="confirmText">Alle Häkchen zurücksetzen?</h3>
+      <p>Gilt sofort für alle Geräte. Haken werden außerdem jeden Tag um Mitternacht automatisch geleert.</p>
+      <div class="modal-actions">
+        <button type="button" class="tool-btn" id="confirmNoBtn">Abbrechen</button>
+        <button type="button" class="admin-add-btn" id="confirmYesBtn">Zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN ändern -->
+  <div class="modal-backdrop" id="pinChangeModal">
+    <div class="modal-box">
+      <h3>Arbeitgeber-PIN ändern</h3>
+      <p>Neue PIN mit mindestens 4 Zeichen eingeben.</p>
+      <input type="password" inputmode="numeric" id="newPinInput" class="admin-input" style="width: 100%;" placeholder="Neue PIN..." />
+      <input type="password" inputmode="numeric" id="newPinInput2" class="admin-input" style="width: 100%; margin-top: 8px;" placeholder="PIN wiederholen..." />
+      <div id="newPinError" style="color: #fca5a5; font-size: 0.8rem; margin-top: 6px; display: none;"></div>
+      <div class="modal-actions">
+        <button type="button" class="tool-btn" id="pinChangeCancelBtn">Abbrechen</button>
+        <button type="button" class="admin-add-btn" id="pinChangeSaveBtn">PIN speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hw-toast" id="hwToast"></div>
+
+  <!-- Box Modal -->
+  <div class="modal-backdrop" id="boxModal">
+    <div class="modal-box">
+      <h3>Boxenbelegung bearbeiten</h3>
+      <p>Name und Status der Box anpassen.</p>
+      <div class="modal-field">
+        <label for="boxNameInput">Name des Pferdes (leer = Freie Box)</label>
+        <input type="text" id="boxNameInput" class="admin-input" placeholder="z. B. Zucki oder leer lassen" />
+      </div>
+      <div class="modal-field">
+        <label for="boxTypeSelect">Typ / Kategorie</label>
+        <select id="boxTypeSelect" class="admin-select">
+          <option value="stallion">Hengst (Violett)</option>
+          <option value="gelding">Wallach (Grün)</option>
+          <option value="empty">Freie Box</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="tool-btn" id="boxCancelBtn">Abbrechen</button>
+        <button type="button" class="admin-add-btn" id="boxSaveBtn">Box speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+/* ===== HufWerk LIVE – gemeinsame Logik (Server und Demo nutzen exakt denselben Code) ===== */
+var HW = (function () {
+  var DEFAULT_STALLS = [
+    { rowKey: "rowTop", rowClass: "row-top", boxes: [
+      { name: "", type: "empty" }, { name: "Toto", type: "stallion" }, { name: "Tom", type: "stallion" },
+      { name: "Goldy", type: "stallion" }, { name: "", type: "empty" } ] },
+    { rowKey: "rowMid", rowClass: "row-mid", boxes: [
+      { name: "", type: "empty" }, { name: "Leider Geil", type: "stallion" }, { name: "Robbie", type: "stallion" },
+      { name: "", type: "empty" } ] },
+    { rowKey: "rowBot", rowClass: "row-bot", boxes: [
+      { name: "Zucki", type: "stallion" }, { name: "Rosi", type: "stallion" }, { name: "Freddy", type: "gelding" },
+      { name: "Swan", type: "gelding" }, { name: "Quiero", type: "gelding" }, { name: "Stretta", type: "gelding" },
+      { name: "Jollo", type: "gelding" }, { name: "", type: "empty" } ] }
+  ];
+  var DEFAULT_PIN = "1234";
+
+  function rd(store, k, def) {
+    var v = store.get(k);
+    if (v === null || v === undefined || v === "") return JSON.parse(JSON.stringify(def));
+    try { return JSON.parse(v); } catch (e) { return JSON.parse(JSON.stringify(def)); }
+  }
+  function wr(store, k, v) { store.set(k, JSON.stringify(v)); }
+  function clip(s, n) {
+    s = String(s === null || s === undefined ? "" : s).replace(/[\u0000-\u001f]/g, " ").trim();
+    return s.length > n ? s.slice(0, n) : s;
+  }
+  function revOf(store) { return parseInt(store.get("rev") || "0", 10) || 0; }
+  function bump(store) { store.set("rev", String(revOf(store) + 1)); }
+  function pinOk(store, pin) { return String(pin || "") === (store.get("pin") || DEFAULT_PIN); }
+  function checks(store, now) {
+    var c = rd(store, "checks", null);
+    if (!c || c.day !== now.day) c = { day: now.day, items: {} };
+    return c;
+  }
+  function log(store, now, by, txt) {
+    var l = rd(store, "log", []);
+    l.unshift({ t: now.time, d: now.day, by: by, x: clip(txt, 90) });
+    if (l.length > 40) l.length = 40;
+    wr(store, "log", l);
+  }
+  function full(store, now) {
+    return {
+      ok: true, rev: revOf(store), day: now.day,
+      stalls: rd(store, "stalls", DEFAULT_STALLS), extras: rd(store, "extras", []),
+      checks: checks(store, now).items, notes: rd(store, "notes", []), log: rd(store, "log", []),
+      defaultPin: !store.get("pin")
+    };
+  }
+
+  function handle(req, store, now) {
+    req = req || {};
+    var a = req.action, by = clip(req.by, 30) || "Mitarbeiter";
+
+    if (a === "state") {
+      var r = revOf(store);
+      if (req.rev === r && req.day === now.day) return { ok: true, same: true, rev: r, day: now.day };
+      return full(store, now);
+    }
+    if (a === "toggle") {
+      var c = checks(store, now), id = clip(req.id, 40);
+      if (!id) return { ok: false, err: "id" };
+      if (req.on) c.items[id] = { by: by, at: now.time }; else delete c.items[id];
+      wr(store, "checks", c);
+      log(store, now, by, (req.on ? "✓ " : "↺ ") + clip(req.label, 70));
+      bump(store); return full(store, now);
+    }
+    if (a === "addNote") {
+      var txt = clip(req.text, 200);
+      if (!txt) return { ok: false, err: "empty" };
+      var n = rd(store, "notes", []);
+      n.unshift({ id: "n" + new Date().getTime(), text: txt, by: by, at: now.day + " " + now.time });
+      if (n.length > 20) n.length = 20;
+      wr(store, "notes", n);
+      log(store, now, by, "✎ Meldung: " + txt);
+      bump(store); return full(store, now);
+    }
+    if (a === "checkPin") return { ok: pinOk(store, req.pin) };
+
+    /* ---- ab hier nur mit Arbeitgeber-PIN ---- */
+    if (!pinOk(store, req.pin)) return { ok: false, err: "pin" };
+
+    if (a === "setBox") {
+      var st = rd(store, "stalls", DEFAULT_STALLS), ri = parseInt(req.r, 10), bi = parseInt(req.b, 10);
+      if (!st[ri] || !st[ri].boxes[bi]) return { ok: false, err: "box" };
+      var nm = clip(req.name, 30), ty = req.type;
+      if (ty !== "stallion" && ty !== "gelding") ty = "empty";
+      if (!nm) ty = "empty";
+      if (ty === "empty") nm = "";
+      st[ri].boxes[bi] = { name: nm, type: ty };
+      wr(store, "stalls", st);
+      log(store, now, by, "Box geändert: " + (nm || "frei"));
+    } else if (a === "addExtra") {
+      var ex = rd(store, "extras", []), cat = req.cat;
+      if (cat !== "amber" && cat !== "pink") cat = "green";
+      var tx = clip(req.text, 80);
+      if (!tx) return { ok: false, err: "empty" };
+      if (ex.length >= 30) return { ok: false, err: "full" };
+      ex.push({ id: "c_" + new Date().getTime(), text: tx, sub: clip(req.sub, 80), cat: cat });
+      wr(store, "extras", ex);
+      log(store, now, by, "Neue Aufgabe: " + tx);
+    } else if (a === "delExtra") {
+      var ex2 = rd(store, "extras", []), keep = [], gone = "";
+      for (var i = 0; i < ex2.length; i++) { if (ex2[i].id !== req.id) keep.push(ex2[i]); else gone = ex2[i].text; }
+      wr(store, "extras", keep);
+      var c2 = checks(store, now); delete c2.items[req.id]; wr(store, "checks", c2);
+      log(store, now, by, "Aufgabe gelöscht: " + gone);
+    } else if (a === "resetChecks") {
+      wr(store, "checks", { day: now.day, items: {} });
+      log(store, now, by, "Alle Haken zurückgesetzt");
+    } else if (a === "delNote") {
+      var ns = rd(store, "notes", []), keepN = [];
+      for (var j = 0; j < ns.length; j++) if (ns[j].id !== req.id) keepN.push(ns[j]);
+      wr(store, "notes", keepN);
+      log(store, now, by, "Meldung gelöscht");
+    } else if (a === "setPin") {
+      var np = clip(req.newPin, 12);
+      if (np.length < 4) return { ok: false, err: "short" };
+      store.set("pin", np);
+      log(store, now, by, "PIN geändert");
+      bump(store);
+      var res = full(store, now); res.newPin = np; return res;
+    } else {
+      return { ok: false, err: "action" };
+    }
+    bump(store); return full(store, now);
+  }
+  return { handle: handle };
+})();
+
+    (function() {
+      /* Feste Server-Adresse für die installierbare Version (Webspace). In Apps Script leer lassen. */
+      var API_URL = '__API_URL__';
+
+      var translations = {
+        de: {
+          title: "HufWerk | Stallmanagement",
+          subtitle: "Tagesablauf, Boxen & Führanlage – alle Aufgaben sofort sichtbar.",
+          langLabel: "Sprache:",
+          filterAll: "Alle",
+          filterBasics: "Blau (Basics)",
+          filterAmber: "Amber (Prio 1)",
+          filterPink: "Rosa (Prio 2)",
+          filterGreen: "Grün (Prio 3)",
+          adminLocked: "🔒 Arbeitgeber-Modus",
+          adminUnlocked: "🔓 Arbeitgeber aktiv (Sperren)",
+          resetBtn: "Haken zurücksetzen",
+          resetConfirm: "Wirklich alle gesetzten Haken zurücksetzen?",
+          legendTitle: "Farben:",
+          legendBasics: "Basics (Täglich)",
+          legendAmber: "Prio 1 (Sofort / Wichtig)",
+          legendPink: "Prio 2 (Regelmäßig)",
+          legendGreen: "Prio 3 (Absprache / Wallache)",
+          legendPurple: "Hengste",
+          secBoxes: "1. Boxenaufteilung",
+          secBoxesSub: "Grün = Wallache • Violett = Hengste",
+          rowTop: "Obere Reihe",
+          rowMid: "Mittlere Reihe",
+          rowBot: "Untere Reihe (8er-Trakt)",
+          emptyBox: "Freie Box",
+          stallion: "Hengst",
+          gelding: "Wallach",
+          warnOk: "✅ Wallache dürfen nebeneinander stehen / laufen",
+          warnNo: "⚠️ Hengste NICHT nebeneinander (!!)",
+          secWalker: "2. Führanlage (3 oder 4 Runden möglich)",
+          secWalkerSub: "Maximal 75 Min. → Wecker auf 50 Min. stellen!",
+          grp1: "Gruppe 1 (3 Hengste)",
+          grp2: "Gruppe 2 (3 Hengste)",
+          grp3: "Gruppe 3 (6er-Gruppe)",
+          grp3Note: "<strong>Wichtig:</strong> Die 6 müssen immer GENAU so zusammen! <strong>Zucki zuletzt rein / Freddy zuerst</strong>.",
+          rule4: "<strong>Bei 4 Runden:</strong> Immer 3 Pferde pro Runde, egal wer! (Hengste nicht nebeneinander)",
+          rule3: "<strong>Bei 3 Runden:</strong> 2 × 3 Pferde und 1 × 6 Pferde (Gruppe 3 genau wie oben zusammen).",
+          secBasics: "3. BASICS (Täglich)",
+          secExtras: "4. EXTRAS (Nach Priorität)",
+          prioAmber: "Priorität 1 – Täglich / Wichtig",
+          prioPink: "Priorität 2 – Regelmäßig",
+          prioGreen: "Priorität 3 – Nach Absprache",
+          badgeBasics: "Basics",
+          badgeAmber: "Prio 1",
+          badgePink: "Regelmäßig",
+          badgeGreen: "Absprache",
+          tasks: {
+            b1: ["Tränken + Tröge kontrollieren", ""],
+            b2: ["Misten, einstreuen, Heu füttern", ""],
+            b3: ["Pferde in Führanlage", "NICHT länger als 75 min (!!) → Wecker auf 50 min"],
+            b4: ["Katzenboxen (fegen, Wasser, Klo frisch, Futter auffüllen)", ""],
+            b5: ["Stallgasse/Weg kehren", ""],
+            b6: ["Führanlage kehren", ""],
+            b7: ["Mist aufschieben", "Auch in Stallgasse!"],
+            b8: ["Hof kehren (Vorscheune, Führanlage & Wege)", ""],
+            b9: ["Hundeboxen", ""],
+            e1: ["Hundespaziergang (EINZELN!)", ""],
+            e2: ["Katzen raus lassen", ""],
+            e3: ["Hunde füttern (in Box, 3/4 Std. drin lassen)", ""],
+            e4: ["Abwaschplatz sauber", ""],
+            e14: ["Telefonisch erreichbar sein", ""],
+            e17: ["Post holen & rein holen", ""],
+            e19: ["Wäsche: Pferdedecken, Katzendecken, Gamaschen etc.", "→ immer checken"],
+            e5: ["Überall fegen / kehren", ""],
+            e6: ["Spinnweben weg", ""],
+            e7: ["Mülltonnen", ""],
+            e9: ["Reithalle Wasser + Klo", ""],
+            e10: ["Reithalle abäppeln", ""],
+            e11: ["Hundehaufen einsammeln", ""],
+            e12: ["Kette ölen", ""],
+            e15: ["Kante nachziehen (auch oben über Misthaufen)", ""],
+            e18: ["Katzenboxen putzen", ""],
+            e20: ["Näpfe tauschen", ""],
+            e21: ["Spülmaschine & Sieb", ""],
+            e22: ["Stallküche sauber halten", ""],
+            e23: ["Decken bei Hunden & Katzen wechseln", ""],
+            e24: ["Grasmixsäcke auf Stallgasse verteilen", ""],
+            e25: ["Futterwagen auffüllen", ""],
+            e8: ["Sprengen", ""],
+            e13: ["Pferde extra füttern", ""],
+            e16: ["Vorne Klo, Futter, Wasser", ""]
+          }
+        },
+        ru: {
+          title: "HufWerk | Управление конюшней",
+          subtitle: "Распорядок дня, денники и водилка – все задачи видны сразу.",
+          langLabel: "Язык:", filterAll: "Все", filterBasics: "Синий (База)", filterAmber: "Янтарь (Приоритет 1)",
+          filterPink: "Розовый (Приоритет 2)", filterGreen: "Зелёный (Приоритет 3)",
+          adminLocked: "🔒 Режим руководителя", adminUnlocked: "🔓 Руководитель (Закрыть)",
+          resetBtn: "Сбросить галочки", resetConfirm: "Действительно сбросить все отметки?",
+          legendTitle: "Цвета:", legendBasics: "База (Ежедневно)", legendAmber: "Приоритет 1 (Важно)",
+          legendPink: "Приоритет 2 (Регулярно)", legendGreen: "Приоритет 3 (Договор / Мерины)",
+          legendPurple: "Жеребцы", secBoxes: "1. Распределение денников",
+          secBoxesSub: "Зелёный = Мерины • Фиолетовый = Жеребцы", rowTop: "Верхний ряд",
+          rowMid: "Средний ряд", rowBot: "Нижний ряд (8 денников)", emptyBox: "Свободно",
+          stallion: "Жеребец", gelding: "Мерин", warnOk: "✅ Меринам можно стоять и ходить рядом",
+          warnNo: "⚠️ Жеребцам НЕЛЬЗЯ рядом (!!)", secWalker: "2. Водилка (3 или 4 захода)",
+          secWalkerSub: "Максимум 75 мин. → Будильник на 50 мин.!", grp1: "Группа 1 (3 жеребца)",
+          grp2: "Группа 2 (3 жеребца)", grp3: "Группа 3 (группа из 6)",
+          grp3Note: "<strong>Важно:</strong> Эти 6 всегда ТОЛЬКО вместе! <strong>Zucki последним / Freddy первым</strong>.",
+          rule4: "<strong>При 4 заходах:</strong> Всегда по 3 лошади.", rule3: "<strong>При 3 заходах:</strong> 2 × 3 и 1 × 6 лошадей.",
+          secBasics: "3. БАЗОВЫЕ ЗАДАЧИ", secExtras: "4. ДОПОЛНИТЕЛЬНО",
+          prioAmber: "Приоритет 1 – Важно", prioPink: "Приоритет 2 – Регулярно", prioGreen: "Приоритет 3 – По договорённости",
+          badgeBasics: "База", badgeAmber: "Приор. 1", badgePink: "Регулярно", badgeGreen: "Договор.",
+          tasks: {
+            b1: ["Проверить поилки и кормушки", ""], b2: ["Отбить денники, опилки, сено", ""],
+            b3: ["Лошадей в водилку", "НЕ дольше 75 мин (!!) → Будильник на 50 мин"],
+            b4: ["Кошачьи боксы", ""], b5: ["Подмести проход", ""], b6: ["Подмести водилку", ""],
+            b7: ["Сгрести навоз", "Также в проходе!"], b8: ["Подмести двор", ""], b9: ["Собачьи вольеры", ""],
+            e1: ["Выгул собак (ПО ОДНОЙ!)", ""], e2: ["Выпустить кошек", ""], e3: ["Покормить собак", ""],
+            e4: ["Мойка чистая", ""], e14: ["Быть на связи", ""], e17: ["Забрать почту", ""],
+            e19: ["Стирка: попоны, подстилки и т.д.", "→ проверять"], e5: ["Везде подмести", ""], e6: ["Убрать паутину", ""],
+            e7: ["Мусорные баки", ""], e9: ["Манеж: вода + туалет", ""], e10: ["Убрать навоз в манеже", ""],
+            e11: ["Собрать собачьи кучи", ""], e12: ["Смазать цепь", ""], e15: ["Подровнять край навоза", ""],
+            e18: ["Почистить кошачьи боксы", ""], e20: ["Поменять миски", ""], e21: ["Посудомойка и фильтр", ""],
+            e22: ["Чистота на кухне", ""], e23: ["Поменять подстилки", ""], e24: ["Разложить мешки Grasmix", ""],
+            e25: ["Наполнить кормовую тележку", ""], e8: ["Полить грунт", ""], e13: ["Доп. кормление лошадей", ""],
+            e16: ["Спереди: туалет, корм, вода", ""]
+          }
+        },
+        en: {
+          title: "HufWerk | Stable Management",
+          subtitle: "Daily routine, stalls & horse walker – all tasks visible immediately.",
+          langLabel: "Language:", filterAll: "All", filterBasics: "Blue (Basics)", filterAmber: "Amber (Prio 1)",
+          filterPink: "Pink (Prio 2)", filterGreen: "Green (Prio 3)", adminLocked: "🔒 Employer Mode",
+          adminUnlocked: "🔓 Employer Active (Lock)", resetBtn: "Reset checkmarks", resetConfirm: "Reset all checkmarks?",
+          legendTitle: "Colors:", legendBasics: "Basics (Daily)", legendAmber: "Prio 1 (Important)",
+          legendPink: "Prio 2 (Regular)", legendGreen: "Prio 3 (Arranged / Geldings)", legendPurple: "Stallions",
+          secBoxes: "1. Stall Allocation", secBoxesSub: "Green = Geldings • Purple = Stallions",
+          rowTop: "Top Row", rowMid: "Middle Row", rowBot: "Bottom Row (8 Stalls)", emptyBox: "Empty Stall",
+          stallion: "Stallion", gelding: "Gelding", warnOk: "✅ Geldings may stand / walk next to each other",
+          warnNo: "⚠️ Stallions NOT next to each other (!!)", secWalker: "2. Horse Walker",
+          secWalkerSub: "Max 75 min → Alarm at 50 min!", grp1: "Group 1 (3 Stallions)",
+          grp2: "Group 2 (3 Stallions)", grp3: "Group 3 (Group of 6)",
+          grp3Note: "<strong>Important:</strong> These 6 must ALWAYS go together! <strong>Zucki last / Freddy first</strong>.",
+          rule4: "<strong>4 rounds:</strong> Always 3 horses per round.", rule3: "<strong>3 rounds:</strong> 2 × 3 and 1 × 6 horses.",
+          secBasics: "3. BASICS (Daily)", secExtras: "4. EXTRAS (By Priority)",
+          prioAmber: "Priority 1 – Important", prioPink: "Priority 2 – Regular", prioGreen: "Priority 3 – By arrangement",
+          badgeBasics: "Basics", badgeAmber: "Prio 1", badgePink: "Regular", badgeGreen: "Arranged",
+          tasks: {
+            b1: ["Check drinkers + troughs", ""], b2: ["Muck out, bed down, hay", ""],
+            b3: ["Horses in walker", "MAX 75 min (!!) → Alarm at 50 min"],
+            b4: ["Cat boxes", ""], b5: ["Sweep aisle", ""], b6: ["Sweep walker", ""],
+            b7: ["Push up manure", "Also in aisle!"], b8: ["Sweep yard", ""], b9: ["Dog kennels", ""],
+            e1: ["Walk dogs (ONE BY ONE!)", ""], e2: ["Let cats out", ""], e3: ["Feed dogs", ""],
+            e4: ["Wash area clean", ""], e14: ["Reachable by phone", ""], e17: ["Collect mail", ""],
+            e19: ["Laundry: blankets, boots etc.", "→ always check"], e5: ["Sweep everywhere", ""], e6: ["Remove cobwebs", ""],
+            e7: ["Trash bins", ""], e9: ["Arena water + toilet", ""], e10: ["Pick arena droppings", ""],
+            e11: ["Pick up dog poop", ""], e12: ["Oil chain", ""], e15: ["Tidy manure heap", ""],
+            e18: ["Clean cat boxes", ""], e20: ["Swap bowls", ""], e21: ["Dishwasher & filter", ""],
+            e22: ["Keep kitchen clean", ""], e23: ["Change pet blankets", ""], e24: ["Distribute Grasmix bags", ""],
+            e25: ["Refill feed cart", ""], e8: ["Water arena", ""], e13: ["Extra feeding", ""],
+            e16: ["Front: toilet, food, water", ""]
+          }
+        },
+        pl: {
+          title: "HufWerk | Zarządzanie stajnią",
+          subtitle: "Plan dnia, boksy i karuzela – wszystkie zadania widoczne od razu.",
+          langLabel: "Język:", filterAll: "Wszystkie", filterBasics: "Niebieski (Baza)", filterAmber: "Bursztyn (Priorytet 1)",
+          filterPink: "Różowy (Priorytet 2)", filterGreen: "Zielony (Priorytet 3)", adminLocked: "🔒 Tryb pracodawcy",
+          adminUnlocked: "🔓 Pracodawca aktywny", resetBtn: "Resetuj", resetConfirm: "Zresetować zaznaczenia?",
+          legendTitle: "Kolory:", legendBasics: "Baza (Codziennie)", legendAmber: "Priorytet 1",
+          legendPink: "Priorytet 2", legendGreen: "Priorytet 3 / Wałachy", legendPurple: "Ogiery",
+          secBoxes: "1. Rozkład boksów", secBoxesSub: "Zielony = Wałachy • Fioletowy = Ogiery",
+          rowTop: "Górny rząd", rowMid: "Środkowy rząd", rowBot: "Dolny rząd (8 boksów)", emptyBox: "Wolny boks",
+          stallion: "Ogier", gelding: "Wałach", warnOk: "✅ Wałachy mogą być obok siebie",
+          warnNo: "⚠️ Ogiery NIE obok siebie (!!)", secWalker: "2. Karuzela",
+          secWalkerSub: "Maks. 75 min → Budzik 50 min!", grp1: "Grupa 1 (3 ogiery)",
+          grp2: "Grupa 2 (3 ogiery)", grp3: "Grupa 3 (6 koni)",
+          grp3Note: "<strong>Ważne:</strong> Zawsze razem! <strong>Zucki ostatni / Freddy pierwszy</strong>.",
+          rule4: "<strong>4 tury:</strong> Po 3 konie.", rule3: "<strong>3 tury:</strong> 2 × 3 i 1 × 6 koni.",
+          secBasics: "3. PODSTAWY", secExtras: "4. DODATKOWE",
+          prioAmber: "Priorytet 1", prioPink: "Priorytet 2", prioGreen: "Priorytet 3",
+          badgeBasics: "Baza", badgeAmber: "Priorytet 1", badgePink: "Regularnie", badgeGreen: "Uzgodn.",
+          tasks: {
+            b1: ["Poidła i żłoby", ""], b2: ["Obornik, ściółka, siano", ""],
+            b3: ["Konie do karuzeli", "MAX 75 min (!!) → Budzik 50 min"],
+            b4: ["Boksy kotów", ""], b5: ["Zamieść korytarz", ""], b6: ["Zamieść karuzelę", ""],
+            b7: ["Podgarnąć obornik", "Też w korytarzu!"], b8: ["Zamieść podwórko", ""], b9: ["Boksy psów", ""],
+            e1: ["Spacer z psami (POJEDYNCZO!)", ""], e2: ["Wypuścić koty", ""], e3: ["Nakarmić psy", ""],
+            e4: ["Myjka czysta", ""], e14: ["Dostępny pod telefonem", ""], e17: ["Odebrać pocztę", ""],
+            e19: ["Pranie: derki, ochraniacze itp.", "→ sprawdzać"], e5: ["Wszędzie zamieść", ""], e6: ["Pajęczyny", ""],
+            e7: ["Śmieci", ""], e9: ["Hala: woda + toaleta", ""], e10: ["Odchody na hali", ""],
+            e11: ["Psie kupy", ""], e12: ["Naoliwić łańcuch", ""], e15: ["Krawędź na oborniku", ""],
+            e18: ["Wyczyścić boksy kotów", ""], e20: ["Wymienić miski", ""], e21: ["Zmywarka i sitko", ""],
+            e22: ["Czysta kuchnia", ""], e23: ["Zmienić koce", ""], e24: ["Worki Grasmix", ""],
+            e25: ["Wózek paszowy", ""], e8: ["Zraszać", ""], e13: ["Dodatkowe karmienie", ""],
+            e16: ["Z przodu: toaleta, karma, woda", ""]
+          }
+        },
+        ro: {
+          title: "HufWerk | Management grajd",
+          subtitle: "Program zilnic, boxe și plimbător – toate sarcinile vizibile imediat.",
+          langLabel: "Limbă:", filterAll: "Toate", filterBasics: "Albastru (Bază)", filterAmber: "Chihlimbar (Prior. 1)",
+          filterPink: "Roz (Prior. 2)", filterGreen: "Verde (Prior. 3)", adminLocked: "🔒 Mod angajator",
+          adminUnlocked: "🔓 Angajator activ", resetBtn: "Resetează", resetConfirm: "Resetați bifările?",
+          legendTitle: "Culori:", legendBasics: "Bază (Zilnic)", legendAmber: "Prioritatea 1",
+          legendPink: "Prioritatea 2", legendGreen: "Prioritatea 3 / Jugani", legendPurple: "Armăsari",
+          secBoxes: "1. Împărțirea boxelor", secBoxesSub: "Verde = Jugani • Mov = Armăsari",
+          rowTop: "Rândul de sus", rowMid: "Rândul din mijloc", rowBot: "Rândul de jos (8 boxe)", emptyBox: "Boxă liberă",
+          stallion: "Armăsar", gelding: "Jugan", warnOk: "✅ Juganii pot sta unul lângă altul",
+          warnNo: "⚠️ Armăsarii NU unul lângă altul (!!)", secWalker: "2. Plimbător",
+          secWalkerSub: "Max 75 min → Alarmă 50 min!", grp1: "Grupa 1 (3 armăsari)",
+          grp2: "Grupa 2 (3 armăsari)", grp3: "Grupa 3 (Grup de 6)",
+          grp3Note: "<strong>Important:</strong> Mereu împreună! <strong>Zucki ultimul / Freddy primul</strong>.",
+          rule4: "<strong>4 ture:</strong> Câte 3 cai.", rule3: "<strong>3 ture:</strong> 2 × 3 și 1 × 6 cai.",
+          secBasics: "3. BAZĂ", secExtras: "4. EXTRA",
+          prioAmber: "Prioritatea 1", prioPink: "Prioritatea 2", prioGreen: "Prioritatea 3",
+          badgeBasics: "Bază", badgeAmber: "Prior. 1", badgePink: "Regulat", badgeGreen: "Înțelegere",
+          tasks: {
+            b1: ["Adăpători + iesle", ""], b2: ["Curățat boxe, așternut, fân", ""],
+            b3: ["Cai la plimbător", "MAX 75 min (!!) → Alarmă 50 min"],
+            b4: ["Boxe pisici", ""], b5: ["Măturat culoar", ""], b6: ["Măturat plimbător", ""],
+            b7: ["Împins gunoiul", "Și pe culoar!"], b8: ["Măturat curtea", ""], b9: ["Boxe câini", ""],
+            e1: ["Plimbat câinii (PE RÂND!)", ""], e2: ["Lăsat pisicile afară", ""], e3: ["Hrănit câinii", ""],
+            e4: ["Loc spălat curat", ""], e14: ["Disponibil la telefon", ""], e17: ["Luat poșta", ""],
+            e19: ["Spălat pături, jambiere etc.", "→ verificat"], e5: ["Măturat peste tot", ""], e6: ["Pânze păianjen", ""],
+            e7: ["Pubele", ""], e9: ["Manej apă + toaletă", ""], e10: ["Bălegar manej", ""],
+            e11: ["Strâns după câini", ""], e12: ["Uns lanțul", ""], e15: ["Margine gunoi", ""],
+            e18: ["Curățat boxe pisici", ""], e20: ["Schimbat castroane", ""], e21: ["Mașină vase & sită", ""],
+            e22: ["Bucătărie curată", ""], e23: ["Schimbat pături", ""], e24: ["Saci Grasmix", ""],
+            e25: ["Cărucior furaje", ""], e8: ["Stropit", ""], e13: ["Hrănit extra", ""],
+            e16: ["În față: toaletă, mâncare, apă", ""]
+          }
+        }
+      };
+
+      var extraT = {
+        de: { secNotes: "5. Meldungen & Notizen", notePh: "Meldung eingeben (z. B. Swan lahmt vorne links)…", noteAdd: "Senden", noNotes: "Noch keine Meldungen.", live: "Live", offline: "Keine Verbindung", demo: "Demo – nur dieses Gerät", nameTitle: "Wie heißt du?", nameHint: "Dein Name wird bei erledigten Aufgaben und Meldungen angezeigt.", nameSave: "Speichern" },
+        ru: { secNotes: "5. Сообщения и заметки", notePh: "Введите сообщение…", noteAdd: "Отправить", noNotes: "Сообщений пока нет.", live: "Онлайн", offline: "Нет связи", demo: "Демо – только это устройство", nameTitle: "Как тебя зовут?", nameHint: "Твоё имя будет видно у выполненных задач и сообщений.", nameSave: "Сохранить" },
+        en: { secNotes: "5. Reports & notes", notePh: "Enter a report (e.g. Swan lame front left)…", noteAdd: "Send", noNotes: "No reports yet.", live: "Live", offline: "No connection", demo: "Demo – this device only", nameTitle: "What's your name?", nameHint: "Your name is shown on completed tasks and reports.", nameSave: "Save" },
+        pl: { secNotes: "5. Zgłoszenia i notatki", notePh: "Wpisz zgłoszenie…", noteAdd: "Wyślij", noNotes: "Brak zgłoszeń.", live: "Na żywo", offline: "Brak połączenia", demo: "Demo – tylko to urządzenie", nameTitle: "Jak masz na imię?", nameHint: "Twoje imię będzie widoczne przy wykonanych zadaniach.", nameSave: "Zapisz" },
+        ro: { secNotes: "5. Mesaje și notițe", notePh: "Scrie un mesaj…", noteAdd: "Trimite", noNotes: "Încă nu sunt mesaje.", live: "Live", offline: "Fără conexiune", demo: "Demo – doar acest dispozitiv", nameTitle: "Cum te numești?", nameHint: "Numele tău apare la sarcinile făcute și la mesaje.", nameSave: "Salvează" }
+      };
+
+      var checkedState = {};
+      var customExtras = [];
+      var stallsData = [];
+      var notesData = [];
+      var logData = [];
+      var isAdminUnlocked = false;
+      var adminPinMem = '';
+      var currentLang = 'de';
+      var activeFilter = 'all';
+      var editingBoxRef = null;
+      var curRev = -1, curDay = '';
+      var connState = 'wait';
+      var busy = 0;
+      var mutSeq = 0;
+
+      /* ---------- lokaler Speicher (nur Sprache, Name, Server-Adresse) ---------- */
+      var memStore = {};
+      function storeGet(key) {
+        try { if (window.localStorage) { var v = window.localStorage.getItem(key); if (v !== null) return v; } } catch (e) {}
+        return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null;
+      }
+      function storeSet(key, val) {
+        memStore[key] = val;
+        try { if (window.localStorage) window.localStorage.setItem(key, val); } catch (e) {}
+      }
+      var userName = storeGet('hw_name') || '';
+      var l0 = storeGet('sp26_lang'); if (l0 && translations[l0]) currentLang = l0;
+
+      /* ---------- Verbindung: Apps Script, Webspace-Server oder Demo ---------- */
+      try {
+        var qs = /[?&]api=([^&]+)/.exec(location.search);
+        if (qs) storeSet('hw_api', decodeURIComponent(qs[1]));
+      } catch (e) {}
+      var hasGas = !!(window.google && google.script && google.script.run);
+      var apiUrl = (API_URL && API_URL.indexOf('__') !== 0) ? API_URL : (storeGet('hw_api') || '');
+      var mode = hasGas ? 'gas' : (apiUrl ? 'url' : 'demo');
+
+      var demoStore = {
+        get: function(k) { return storeGet('hwdemo_' + k); },
+        set: function(k, v) { storeSet('hwdemo_' + k, v); }
+      };
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function nowObj() {
+        var d = new Date();
+        return { day: d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), time: pad(d.getHours()) + ':' + pad(d.getMinutes()) };
+      }
+
+      function call(req, ok, fail) {
+        req.by = userName || 'Mitarbeiter';
+        if (adminPinMem && req.pin === undefined) req.pin = adminPinMem;
+        if (req.action !== 'state') mutSeq++;
+        var done = function(res) { busy--; setConn(true); ok && ok(res); };
+        var bad = function(err) { busy--; setConn(false); fail && fail(err); };
+        busy++;
+        if (mode === 'gas') {
+          google.script.run.withSuccessHandler(function(t) {
+            try { done(JSON.parse(t)); } catch (e) { bad(e); }
+          }).withFailureHandler(bad).api(JSON.stringify(req));
+        } else if (mode === 'url') {
+          fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req) })
+            .then(function(r) { return r.json(); }).then(done).catch(bad);
+        } else {
+          setTimeout(function() {
+            try { done(HW.handle(JSON.parse(JSON.stringify(req)), demoStore, nowObj())); } catch (e) { bad(e); }
+          }, 60);
+        }
+      }
+
+      function setConn(ok) {
+        connState = mode === 'demo' ? 'demo' : (ok ? 'live' : 'off');
+        paintConn();
+      }
+      function paintConn() {
+        var x = extraT[currentLang] || extraT.de;
+        var el = document.getElementById('connPill');
+        if (!el) return;
+        el.className = 'conn-pill conn-' + connState;
+        var txt = connState === 'live' ? x.live : (connState === 'off' ? x.offline : (connState === 'demo' ? x.demo : '…'));
+        el.querySelector('.conn-txt').textContent = txt;
+      }
+
+      /* ---------- Daten vom Server übernehmen ---------- */
+      function applyState(s) {
+        if (!s || !s.ok) {
+          if (s && s.err === 'pin') {
+            isAdminUnlocked = false; adminPinMem = '';
+            applyLanguage();
+            showToast('PIN ungültig – Arbeitgeber-Modus gesperrt.', true);
+          } else if (s && s.err === 'full') {
+            showToast('Maximal 30 eigene Aufgaben möglich.', true);
+          } else if (s && s.err) {
+            showToast('Fehler: ' + s.err, true);
+          }
+          return;
+        }
+        if (s.same) return;
+        curRev = s.rev; curDay = s.day;
+        stallsData = s.stalls || [];
+        customExtras = s.extras || [];
+        checkedState = s.checks || {};
+        notesData = s.notes || [];
+        logData = s.log || [];
+        var hint = document.getElementById('pinDefaultHint');
+        if (hint) hint.style.display = s.defaultPin ? 'inline' : 'none';
+        renderStalls();
+        renderCustomExtras();
+        syncChecks();
+        renderNotes();
+        renderLog();
+        updateProgress();
+        var st = document.getElementById('lastSync');
+        if (st) { var n = nowObj(); st.textContent = n.time; }
+      }
+
+      function poll(force) {
+        if (busy > 0 && !force) return;
+        var seq = mutSeq;
+        call({ action: 'state', rev: force ? -1 : curRev, day: curDay }, function(res) {
+          if (seq === mutSeq) applyState(res);
+        }, function() {});
+      }
+
+      /* ---------- Anzeige ---------- */
+      function updateProgress() {
+        var bItems = document.querySelectorAll('#basicsList .task-item');
+        var bDone = 0;
+        for (var i = 0; i < bItems.length; i++) if (bItems[i].querySelector('input').checked) bDone++;
+        document.getElementById('basicsCount').textContent = bDone + '/' + bItems.length;
+        document.getElementById('basicsBar').style.width = (bItems.length ? (bDone / bItems.length) * 100 : 0) + '%';
+        var eItems = document.querySelectorAll('#extrasGroupedContainer .task-item');
+        var eDone = 0;
+        for (var j = 0; j < eItems.length; j++) if (eItems[j].querySelector('input').checked) eDone++;
+        document.getElementById('extrasCount').textContent = eDone + '/' + eItems.length;
+        document.getElementById('extrasBar').style.width = (eItems.length ? (eDone / eItems.length) * 100 : 0) + '%';
+      }
+
+      function paintItem(li) {
+        var id = li.getAttribute('data-id');
+        var info = checkedState[id];
+        var cb = li.querySelector('input[type="checkbox"]');
+        cb.checked = !!info;
+        if (info) li.classList.add('checked'); else li.classList.remove('checked');
+        var content = li.querySelector('.task-content');
+        var tag = content.querySelector('.done-by');
+        if (info) {
+          if (!tag) { tag = document.createElement('span'); tag.className = 'done-by'; content.appendChild(tag); }
+          tag.textContent = '✓ ' + (info.by || '') + ' · ' + (info.at || '');
+        } else if (tag) {
+          tag.parentNode.removeChild(tag);
+        }
+      }
+      function syncChecks() {
+        var items = document.querySelectorAll('.task-item');
+        for (var i = 0; i < items.length; i++) paintItem(items[i]);
+      }
+
+      function bindTaskItem(li) {
+        var id = li.getAttribute('data-id');
+        var cb = li.querySelector('input[type="checkbox"]');
+        li.onclick = function(e) {
+          if (e.target && e.target.classList && e.target.classList.contains('delete-task-btn')) {
+            e.stopPropagation();
+            call({ action: 'delExtra', id: id }, applyState, function() { showToast('Keine Verbindung – nicht gelöscht.', true); });
+            return;
+          }
+          if (!userName) { openNameModal(); if (e.target === cb) cb.checked = !cb.checked; return; }
+          if (e.target !== cb) cb.checked = !cb.checked;
+          var on = cb.checked;
+          var main = li.querySelector('.t-main');
+          if (on) checkedState[id] = { by: userName, at: nowObj().time }; else delete checkedState[id];
+          paintItem(li); updateProgress();
+          call({ action: 'toggle', id: id, on: on, label: main ? main.textContent : id }, applyState, function() {
+            showToast('Keine Verbindung – bitte erneut abhaken.', true);
+            poll(true);
+          });
+        };
+      }
+
+      function renderCustomExtras() {
+        var oldCustom = document.querySelectorAll('.custom-task-node');
+        for (var i = 0; i < oldCustom.length; i++) oldCustom[i].parentNode.removeChild(oldCustom[i]);
+        var t = translations[currentLang] || translations.de;
+        for (var j = 0; j < customExtras.length; j++) {
+          var item = customExtras[j];
+          var targetList = document.getElementById(item.cat === 'amber' ? 'listAmber' : (item.cat === 'pink' ? 'listPink' : 'listGreen'));
+          if (!targetList) continue;
+          var li = document.createElement('li');
+          li.className = 'task-item cat-' + item.cat + ' custom-task-node';
+          li.setAttribute('data-id', item.id);
+          li.setAttribute('data-cat', item.cat);
+          var cb = document.createElement('input'); cb.type = 'checkbox'; li.appendChild(cb);
+          var content = document.createElement('div'); content.className = 'task-content';
+          var main = document.createElement('span'); main.className = 't-main'; main.textContent = item.text; content.appendChild(main);
+          var neu = document.createElement('span'); neu.className = 'custom-tag'; neu.textContent = 'Neu'; content.appendChild(neu);
+          if (item.sub) { var sub = document.createElement('span'); sub.className = 'task-sub'; sub.textContent = item.sub; content.appendChild(sub); }
+          li.appendChild(content);
+          var badge = document.createElement('span');
+          badge.className = 'task-badge ' + (item.cat === 'amber' ? 'badge-amber' : (item.cat === 'pink' ? 'badge-pink' : 'badge-green'));
+          badge.textContent = item.cat === 'amber' ? t.badgeAmber : (item.cat === 'pink' ? t.badgePink : t.badgeGreen);
+          li.appendChild(badge);
+          if (isAdminUnlocked) {
+            var del = document.createElement('button'); del.type = 'button'; del.className = 'delete-task-btn'; del.textContent = '✕';
+            li.appendChild(del);
+          }
+          targetList.appendChild(li);
+          bindTaskItem(li);
+          paintItem(li);
+        }
+      }
+
+      function renderStalls() {
+        var t = translations[currentLang] || translations.de;
+        var container = document.getElementById('stallRowsContainer');
+        container.innerHTML = '';
+        for (var r = 0; r < stallsData.length; r++) {
+          (function(rIdx) {
+            var row = stallsData[rIdx];
+            var block = document.createElement('div');
+            block.className = 'stall-row-block';
+            var label = document.createElement('div');
+            label.className = 'stall-row-label';
+            label.textContent = t[row.rowKey] || row.rowKey;
+            block.appendChild(label);
+            var grid = document.createElement('div');
+            var rCls = row.rowClass || (rIdx === 0 ? 'row-top' : (rIdx === 1 ? 'row-mid' : 'row-bot'));
+            grid.className = 'stall-grid ' + rCls;
+            for (var b = 0; b < row.boxes.length; b++) {
+              (function(bIdx) {
+                var box = row.boxes[bIdx];
+                var el = document.createElement('div');
+                var isEmpty = box.type === 'empty' || !box.name;
+                el.className = 'box ' + (isEmpty ? 'empty' : (box.type === 'gelding' ? 'wallach' : '')) + (isAdminUnlocked ? ' editable-box' : '');
+                if (isAdminUnlocked) {
+                  var badge = document.createElement('span');
+                  badge.className = 'edit-badge';
+                  badge.textContent = '✎';
+                  el.appendChild(badge);
+                  el.onclick = function() {
+                    editingBoxRef = { rIdx: rIdx, bIdx: bIdx };
+                    document.getElementById('boxNameInput').value = box.name || '';
+                    document.getElementById('boxTypeSelect').value = box.type || 'empty';
+                    document.getElementById('boxModal').classList.add('open');
+                  };
+                }
+                if (isEmpty) {
+                  el.appendChild(document.createTextNode(t.emptyBox));
+                } else {
+                  el.appendChild(document.createTextNode(box.name));
+                  var tag = document.createElement('span');
+                  tag.className = 'type-tag';
+                  tag.textContent = box.type === 'gelding' ? t.gelding : t.stallion;
+                  el.appendChild(tag);
+                }
+                grid.appendChild(el);
+              })(b);
+            }
+            block.appendChild(grid);
+            container.appendChild(block);
+          })(r);
+        }
+      }
+
+      function renderNotes() {
+        var x = extraT[currentLang] || extraT.de;
+        var ul = document.getElementById('notesList');
+        ul.innerHTML = '';
+        if (!notesData.length) {
+          var empty = document.createElement('li'); empty.className = 'note-empty'; empty.textContent = x.noNotes; ul.appendChild(empty);
+          return;
+        }
+        for (var i = 0; i < notesData.length; i++) {
+          (function(n) {
+            var li = document.createElement('li'); li.className = 'note-item';
+            var txt = document.createElement('div'); txt.className = 'note-text'; txt.textContent = n.text; li.appendChild(txt);
+            var meta = document.createElement('div'); meta.className = 'note-meta'; var at = String(n.at || ''), mm = /^(\d{4})-(\d{2})-(\d{2}) (.*)$/.exec(at);
+            meta.textContent = (n.by || '') + ' · ' + (mm ? mm[3] + '.' + mm[2] + '. ' + mm[4] : at); li.appendChild(meta);
+            if (isAdminUnlocked) {
+              var del = document.createElement('button'); del.type = 'button'; del.className = 'note-del'; del.textContent = '✕';
+              del.onclick = function() { call({ action: 'delNote', id: n.id }, applyState, function() { showToast('Keine Verbindung.', true); }); };
+              li.appendChild(del);
+            }
+            ul.appendChild(li);
+          })(notesData[i]);
+        }
+      }
+
+      function renderLog() {
+        var ul = document.getElementById('logList');
+        if (!ul) return;
+        ul.innerHTML = '';
+        var today = curDay;
+        for (var i = 0; i < logData.length; i++) {
+          var e = logData[i];
+          var li = document.createElement('li');
+          var when = document.createElement('span'); when.className = 'log-when';
+          when.textContent = (e.d && e.d !== today ? e.d.slice(8, 10) + '.' + e.d.slice(5, 7) + '. ' : '') + (e.t || '');
+          var who = document.createElement('strong'); who.textContent = ' ' + (e.by || '') + ': ';
+          li.appendChild(when); li.appendChild(who); li.appendChild(document.createTextNode(e.x || ''));
+          ul.appendChild(li);
+        }
+        if (!logData.length) { var li2 = document.createElement('li'); li2.textContent = 'Noch keine Aktivitäten.'; ul.appendChild(li2); }
+      }
+
+      function applyLanguage() {
+        var t = translations[currentLang] || translations.de;
+        var x = extraT[currentLang] || extraT.de;
+        document.getElementById('uiTitle').textContent = t.title;
+        document.getElementById('uiSubtitle').textContent = t.subtitle;
+        document.getElementById('uiLangLabel').textContent = t.langLabel;
+        document.getElementById('uiFilterAll').textContent = t.filterAll;
+        document.getElementById('uiFilterBasics').textContent = t.filterBasics;
+        document.getElementById('uiFilterAmber').textContent = t.filterAmber;
+        document.getElementById('uiFilterPink').textContent = t.filterPink;
+        document.getElementById('uiFilterGreen').textContent = t.filterGreen;
+        var resetBtn = document.getElementById('resetChecks');
+        resetBtn.textContent = t.resetBtn;
+        resetBtn.style.display = isAdminUnlocked ? '' : 'none';
+
+        var adminBtn = document.getElementById('adminToggleBtn');
+        adminBtn.textContent = isAdminUnlocked ? t.adminUnlocked : t.adminLocked;
+        if (isAdminUnlocked) adminBtn.classList.add('unlocked'); else adminBtn.classList.remove('unlocked');
+        document.getElementById('adminPanel').style.display = isAdminUnlocked ? 'block' : 'none';
+        document.getElementById('logPanel').style.display = isAdminUnlocked ? 'block' : 'none';
+
+        document.getElementById('uiLegendTitle').textContent = t.legendTitle;
+        document.getElementById('uiLegendBasics').textContent = t.legendBasics;
+        document.getElementById('uiLegendAmber').textContent = t.legendAmber;
+        document.getElementById('uiLegendPink').textContent = t.legendPink;
+        document.getElementById('uiLegendGreen').textContent = t.legendGreen;
+        document.getElementById('uiLegendPurple').textContent = t.legendPurple;
+        document.getElementById('uiSecBoxes').textContent = t.secBoxes;
+        document.getElementById('uiSecBoxesSub').textContent = t.secBoxesSub;
+        document.getElementById('uiWarnOk').textContent = t.warnOk;
+        document.getElementById('uiWarnNo').textContent = t.warnNo;
+        document.getElementById('uiSecWalker').textContent = t.secWalker;
+        document.getElementById('uiSecWalkerSub').textContent = t.secWalkerSub;
+        document.getElementById('uiGrp1').textContent = t.grp1;
+        document.getElementById('uiGrp2').textContent = t.grp2;
+        document.getElementById('uiGrp3').textContent = t.grp3;
+        document.getElementById('uiGrp3Note').innerHTML = t.grp3Note;
+        document.getElementById('uiRule4').innerHTML = t.rule4;
+        document.getElementById('uiRule3').innerHTML = t.rule3;
+        document.getElementById('uiSecBasics').textContent = t.secBasics;
+        document.getElementById('uiSecExtras').textContent = t.secExtras;
+        document.getElementById('uiPrioAmber').textContent = t.prioAmber;
+        document.getElementById('uiPrioPink').textContent = t.prioPink;
+        document.getElementById('uiPrioGreen').textContent = t.prioGreen;
+        document.getElementById('uiSecNotes').textContent = x.secNotes;
+        document.getElementById('noteInput').placeholder = x.notePh;
+        document.getElementById('noteAddBtn').textContent = x.noteAdd;
+        document.getElementById('nameTitle').textContent = x.nameTitle;
+        document.getElementById('nameHint').textContent = x.nameHint;
+        document.getElementById('nameSaveBtn').textContent = x.nameSave;
+        document.getElementById('nameBtn').textContent = '👤 ' + (userName || '?');
+
+        var staticItems = document.querySelectorAll('.task-item:not(.custom-task-node)');
+        for (var i = 0; i < staticItems.length; i++) {
+          var li = staticItems[i];
+          var id = li.getAttribute('data-id');
+          var cat = li.getAttribute('data-cat');
+          if (t.tasks[id]) {
+            var mainSpan = li.querySelector('.t-main');
+            if (mainSpan) mainSpan.textContent = t.tasks[id][0];
+            var subSpan = li.querySelector('.task-sub');
+            if (subSpan && t.tasks[id][1]) subSpan.textContent = t.tasks[id][1];
+          }
+          var badge = li.querySelector('.task-badge');
+          if (badge) badge.textContent = cat === 'basics' ? t.badgeBasics : (cat === 'amber' ? t.badgeAmber : (cat === 'pink' ? t.badgePink : t.badgeGreen));
+        }
+        var langBtns = document.querySelectorAll('.lang-btn');
+        for (var k = 0; k < langBtns.length; k++) {
+          if (langBtns[k].getAttribute('data-lang') === currentLang) langBtns[k].classList.add('active-lang');
+          else langBtns[k].classList.remove('active-lang');
+        }
+        paintConn();
+        renderStalls();
+        renderCustomExtras();
+        syncChecks();
+        renderNotes();
+        renderLog();
+        updateProgress();
+      }
+
+      function applyFilter(filter) {
+        activeFilter = filter;
+        var fBtns = document.querySelectorAll('.filter-btn');
+        for (var i = 0; i < fBtns.length; i++) {
+          if (fBtns[i].getAttribute('data-filter') === filter) fBtns[i].classList.add('active-filter');
+          else fBtns[i].classList.remove('active-filter');
+        }
+        var bSec = document.getElementById('basicsSection');
+        var eSec = document.getElementById('extrasSection');
+        if (filter === 'basics') { bSec.classList.remove('hidden-by-filter'); eSec.classList.add('hidden-by-filter'); }
+        else if (filter === 'amber' || filter === 'pink' || filter === 'green') { bSec.classList.add('hidden-by-filter'); eSec.classList.remove('hidden-by-filter'); }
+        else { bSec.classList.remove('hidden-by-filter'); eSec.classList.remove('hidden-by-filter'); }
+        var blocks = document.querySelectorAll('.prio-block');
+        for (var j = 0; j < blocks.length; j++) {
+          var cat = blocks[j].getAttribute('data-cat');
+          if (filter === 'all' || filter === 'basics' || cat === filter) blocks[j].classList.remove('hidden-by-filter');
+          else blocks[j].classList.add('hidden-by-filter');
+        }
+        var extrasCols = document.getElementById('extrasGroupedContainer');
+        if (extrasCols) {
+          if (filter === 'amber' || filter === 'pink' || filter === 'green') extrasCols.classList.add('single-col');
+          else extrasCols.classList.remove('single-col');
+        }
+      }
+
+      function showToast(msg, isErr) {
+        var el = document.getElementById('hwToast');
+        el.textContent = msg;
+        el.style.background = isErr ? '#b91c1c' : '#16a34a';
+        el.classList.add('show');
+        clearTimeout(showToast.tm);
+        showToast.tm = setTimeout(function() { el.classList.remove('show'); }, 2600);
+      }
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+      function openNameModal() {
+        document.getElementById('nameInput').value = userName;
+        openModal('nameModal');
+        setTimeout(function() { document.getElementById('nameInput').focus(); }, 30);
+      }
+
+      /* ---------- Bedienelemente ---------- */
+      var allInitialItems = document.querySelectorAll('.task-item');
+      for (var i = 0; i < allInitialItems.length; i++) bindTaskItem(allInitialItems[i]);
+
+      var langButtons = document.querySelectorAll('.lang-btn');
+      for (var l = 0; l < langButtons.length; l++) {
+        langButtons[l].onclick = function() {
+          currentLang = this.getAttribute('data-lang');
+          storeSet('sp26_lang', currentLang);
+          applyLanguage();
+        };
+      }
+      var filterButtons = document.querySelectorAll('.filter-btn');
+      for (var f = 0; f < filterButtons.length; f++) {
+        filterButtons[f].onclick = function() { applyFilter(this.getAttribute('data-filter')); };
+      }
+
+      document.getElementById('nameBtn').onclick = openNameModal;
+      function saveName() {
+        var v = document.getElementById('nameInput').value.trim().slice(0, 30);
+        if (!v) return;
+        userName = v; storeSet('hw_name', v);
+        closeModal('nameModal');
+        applyLanguage();
+      }
+      document.getElementById('nameSaveBtn').onclick = saveName;
+      document.getElementById('nameInput').onkeydown = function(e) { if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); saveName(); } };
+
+      document.getElementById('resetChecks').onclick = function() {
+        var t = translations[currentLang] || translations.de;
+        document.getElementById('confirmText').textContent = t.resetConfirm;
+        openModal('confirmModal');
+      };
+      document.getElementById('confirmNoBtn').onclick = function() { closeModal('confirmModal'); };
+      document.getElementById('confirmYesBtn').onclick = function() {
+        closeModal('confirmModal');
+        call({ action: 'resetChecks' }, applyState, function() { showToast('Keine Verbindung – nicht zurückgesetzt.', true); });
+      };
+
+      document.getElementById('adminToggleBtn').onclick = function() {
+        if (isAdminUnlocked) { isAdminUnlocked = false; adminPinMem = ''; applyLanguage(); return; }
+        document.getElementById('pinError').style.display = 'none';
+        var pinEl = document.getElementById('pinInput');
+        pinEl.value = '';
+        openModal('pinModal');
+        setTimeout(function() { pinEl.focus(); }, 30);
+      };
+      document.getElementById('pinCancelBtn').onclick = function() { closeModal('pinModal'); };
+      function submitPinCheck() {
+        var pin = document.getElementById('pinInput').value.trim();
+        var err = document.getElementById('pinError');
+        call({ action: 'checkPin', pin: pin }, function(res) {
+          if (res && res.ok) {
+            isAdminUnlocked = true; adminPinMem = pin;
+            closeModal('pinModal');
+            applyLanguage();
+          } else {
+            err.textContent = 'Falsche PIN!'; err.style.display = 'block';
+          }
+        }, function() { err.textContent = 'Keine Verbindung zum Server.'; err.style.display = 'block'; });
+      }
+      document.getElementById('pinConfirmBtn').onclick = submitPinCheck;
+      document.getElementById('pinInput').onkeydown = function(e) { if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); submitPinCheck(); } };
+
+      document.getElementById('changePinBtn').onclick = function() {
+        document.getElementById('newPinInput').value = '';
+        document.getElementById('newPinInput2').value = '';
+        document.getElementById('newPinError').style.display = 'none';
+        openModal('pinChangeModal');
+        setTimeout(function() { document.getElementById('newPinInput').focus(); }, 30);
+      };
+      document.getElementById('pinChangeCancelBtn').onclick = function() { closeModal('pinChangeModal'); };
+      document.getElementById('pinChangeSaveBtn').onclick = function() {
+        var a = document.getElementById('newPinInput').value.trim();
+        var b = document.getElementById('newPinInput2').value.trim();
+        var err = document.getElementById('newPinError');
+        if (a.length < 4) { err.textContent = 'Die PIN braucht mindestens 4 Zeichen.'; err.style.display = 'block'; return; }
+        if (a !== b) { err.textContent = 'Die beiden PINs sind nicht gleich.'; err.style.display = 'block'; return; }
+        call({ action: 'setPin', newPin: a }, function(res) {
+          if (res && res.ok) { adminPinMem = res.newPin; closeModal('pinChangeModal'); applyState(res); showToast('Neue PIN gespeichert – gilt jetzt auf allen Geräten.'); }
+          else { err.textContent = 'PIN konnte nicht gespeichert werden.'; err.style.display = 'block'; }
+        }, function() { err.textContent = 'Keine Verbindung zum Server.'; err.style.display = 'block'; });
+      };
+
+      document.getElementById('boxCancelBtn').onclick = function() { editingBoxRef = null; closeModal('boxModal'); };
+      document.getElementById('boxSaveBtn').onclick = function() {
+        if (!editingBoxRef) return;
+        var ref = editingBoxRef;
+        call({ action: 'setBox', r: ref.rIdx, b: ref.bIdx,
+               name: document.getElementById('boxNameInput').value.trim(),
+               type: document.getElementById('boxTypeSelect').value }, function(res) {
+          applyState(res); if (res && res.ok) showToast('Box gespeichert – für alle sichtbar.');
+        }, function() { showToast('Keine Verbindung – Box nicht gespeichert.', true); });
+        editingBoxRef = null;
+        closeModal('boxModal');
+      };
+
+      document.getElementById('addExtraForm').onsubmit = function(e) {
+        e.preventDefault();
+        if (!isAdminUnlocked) return;
+        var txt = document.getElementById('newExtraText').value.trim();
+        if (!txt) return;
+        call({ action: 'addExtra', text: txt, sub: document.getElementById('newExtraSub').value.trim(),
+               cat: document.getElementById('newExtraCat').value }, function(res) {
+          applyState(res);
+          if (res && res.ok) {
+            document.getElementById('newExtraText').value = '';
+            document.getElementById('newExtraSub').value = '';
+            showToast('Aufgabe gespeichert – für alle sichtbar.');
+          }
+        }, function() { showToast('Keine Verbindung – Aufgabe nicht gespeichert.', true); });
+      };
+
+      document.getElementById('noteForm').onsubmit = function(e) {
+        e.preventDefault();
+        if (!userName) { openNameModal(); return; }
+        var inp = document.getElementById('noteInput');
+        var txt = inp.value.trim();
+        if (!txt) return;
+        call({ action: 'addNote', text: txt }, function(res) {
+          applyState(res); if (res && res.ok) inp.value = '';
+        }, function() { showToast('Keine Verbindung – Meldung nicht gesendet.', true); });
+      };
+
+      /* ---------- Start & Live-Abgleich ---------- */
+      applyLanguage();
+      setConn(mode === 'demo');
+      if (mode !== 'demo') { connState = 'wait'; paintConn(); }
+      poll(true);
+      if (!userName) openNameModal();
+      setInterval(function() { if (!document.hidden) poll(false); }, 4000);
+      document.addEventListener('visibilitychange', function() { if (!document.hidden) poll(false); });
+      window.addEventListener('online', function() { poll(true); });
+
+      try {
+        if (mode !== 'gas' && 'serviceWorker' in navigator && location.protocol === 'https:') {
+          navigator.serviceWorker.register('sw.js').catch(function() {});
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
