@@ -977,7 +977,7 @@
   <div class="modal-backdrop" id="pinModal">
     <div class="modal-box">
       <h3>Arbeitgeber-Zugang entsperren</h3>
-      <p>Bitte Arbeitgeber-PIN eingeben. (Start-PIN: <strong>1234</strong>)</p>
+      <p>Bitte Arbeitgeber-PIN eingeben.</p>
       <input type="password" inputmode="numeric" id="pinInput" class="admin-input" style="width: 100%;" placeholder="PIN eingeben..." />
       <div id="pinError" style="color: #fca5a5; font-size: 0.8rem; margin-top: 6px; display: none;">Falsche PIN!</div>
       <div class="modal-actions">
@@ -1284,15 +1284,17 @@
       var stallsData = JSON.parse(JSON.stringify(initialStalls));
       var messagesData = [];
       var activitiesData = [];
-      var adminPin = "1234";
       var isAdminUnlocked = false;
       var currentLang = "de";
       var activeFilter = "all";
       var editingBoxRef = null;
       var apiUrl = "";
-      var userRole = "worker";
       var userName = "";
       var isLiveConnected = false;
+      var authToken = "";
+      var authRole = "worker";
+      var authReady = false;
+      var livePollStarted = false;
 
       var memStore = {};
       function storeGet(key) {
@@ -1320,17 +1322,12 @@
           if (kv.length < 2) continue;
           var k = decodeURIComponent(kv[0]);
           var v = decodeURIComponent(kv.slice(1).join("="));
-          if ((k === "rolle" || k === "role") && v) {
-            userRole = v.toLowerCase();
-            storeSet("hufwerk_role", userRole);
-          }
           if (k === "api" && v) {
             apiUrl = v.trim();
             storeSet("hufwerk_api_url", apiUrl);
           }
         }
         if (!apiUrl) apiUrl = storeGet("hufwerk_api_url") || "";
-        if (userRole === "worker") userRole = storeGet("hufwerk_role") || "worker";
       }
 
       function loadLocalCache() {
@@ -1341,8 +1338,8 @@
           if (ce) customExtras = JSON.parse(ce);
           var st = storeGet("hufwerk_stalls_v1");
           if (st) stallsData = JSON.parse(st);
-          var p = storeGet("sp26_pin");
-          if (p) adminPin = p;
+          // Remove any legacy plaintext PIN left by older versions.
+          try { if (window.localStorage) window.localStorage.removeItem("sp26_pin"); } catch (e) {}
           var l = storeGet("sp26_lang");
           if (l && translations[l]) currentLang = l;
           userName = storeGet("hufwerk_username") || "";
@@ -1354,9 +1351,9 @@
           storeSet("sp26_checks", JSON.stringify(checkedState));
           storeSet("sp26_custom", JSON.stringify(customExtras));
           storeSet("hufwerk_stalls_v1", JSON.stringify(stallsData));
-          storeSet("sp26_pin", adminPin);
           storeSet("sp26_lang", currentLang);
           if (userName) storeSet("hufwerk_username", userName);
+          try { if (window.localStorage) window.localStorage.removeItem("sp26_pin"); } catch (e) {}
         } catch (e) {}
       }
 
@@ -1378,7 +1375,6 @@
         checkedState = state.checkedState || {};
         customExtras = state.customExtras || [];
         if (state.stallsData && state.stallsData.length) stallsData = state.stallsData;
-        if (state.pin) adminPin = String(state.pin);
         messagesData = state.messages || [];
         activitiesData = state.activities || [];
         saveLocalCache();
@@ -1388,60 +1384,89 @@
         renderActivities();
       }
 
+      function authRequest(body) {
+        return fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(body)
+        }).then(function(res) { return res.json(); });
+      }
+
+      function loginToApi(role, pin) {
+        return authRequest({
+          type: "login", role: role, pin: pin || "",
+          user: userName || (role === "employer" ? "Chef" : "Mitarbeiter")
+        }).then(function(json) {
+          if (!json || !json.ok || !json.token) throw new Error("Anmeldung fehlgeschlagen");
+          authToken = json.token;
+          authRole = json.role;
+          authReady = true;
+          isAdminUnlocked = authRole === "employer";
+          applyRemoteState(json.state);
+          return json;
+        });
+      }
+
+      function startWorkerSession() {
+        if (!apiUrl || !userName) return;
+        loginToApi("worker", "").then(function() {
+          if (!livePollStarted) {
+            fetchLiveState();
+            setInterval(fetchLiveState, 12000);
+            livePollStarted = true;
+          }
+        }).catch(function() {
+          setLiveStatus(false);
+          alert("HufWerk konnte keine Mitarbeitersitzung starten.");
+        });
+      }
+
       function fetchLiveState() {
-        if (!apiUrl) {
+        if (!apiUrl || !authToken || !authReady) {
           setLiveStatus(false);
           return;
         }
-        var sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
-        var url = apiUrl + sep + "action=get&_t=" + Date.now();
-        fetch(url, { method: "GET" })
-          .then(function(res) { return res.json(); })
+        authRequest({ type: "get", token: authToken })
           .then(function(json) {
             if (json && json.ok && json.state) {
               setLiveStatus(true);
               applyRemoteState(json.state);
             } else {
+              authToken = ""; authReady = false; isAdminUnlocked = false;
               setLiveStatus(false);
+              if (authRole === "worker") startWorkerSession();
             }
           })
-          .catch(function() {
-            setLiveStatus(false);
-          });
+          .catch(function() { setLiveStatus(false); });
       }
 
       function sendLiveAction(payload) {
-        payload.user = userName || "Unbekannt";
-        if (!apiUrl) {
+        if (!apiUrl || !authToken || !authReady) {
           setLiveStatus(false);
+          alert("Bitte erneut anmelden.");
           return;
         }
-        fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        })
-          .then(function(res) { return res.json(); })
+        authRequest({ token: authToken, action: payload })
           .then(function(json) {
             if (json && json.ok && json.state) {
               setLiveStatus(true);
               applyRemoteState(json.state);
+            } else if (json && json.error === "unauthorized") {
+              authToken = ""; authReady = false; isAdminUnlocked = false;
+              setLiveStatus(false);
+              if (authRole === "worker") startWorkerSession();
+              else alert("Sitzung abgelaufen. Bitte erneut anmelden.");
+            } else if (json && json.error === "forbidden") {
+              alert("Für diese Aktion fehlen die Berechtigungen.");
+              fetchLiveState();
+            } else {
+              alert("Aktion nicht ausgeführt: " + ((json && json.error) || "Unbekannter Fehler"));
+              fetchLiveState();
             }
           })
           .catch(function() {
-            var sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
-            var fallbackUrl = apiUrl + sep + "action=update&payload=" + encodeURIComponent(JSON.stringify(payload));
-            fetch(fallbackUrl)
-              .then(function(r) { return r.json(); })
-              .then(function(j) {
-                if (j && j.ok && j.state) {
-                  setLiveStatus(true);
-                  applyRemoteState(j.state);
-                } else {
-                  setLiveStatus(false);
-                }
-              })
-              .catch(function() { setLiveStatus(false); });
+            setLiveStatus(false);
+            alert("Keine Verbindung zum HufWerk-Server.");
           });
       }
 
@@ -1762,6 +1787,7 @@
         document.getElementById("userNameText").textContent = userName;
         saveLocalCache();
         document.getElementById("nameModal").classList.remove("open");
+        startWorkerSession();
       };
 
       document.getElementById("userNameBadge").onclick = function() {
@@ -1806,8 +1832,14 @@
 
       document.getElementById('adminToggleBtn').onclick = function() {
         if (isAdminUnlocked) {
-          isAdminUnlocked = false;
-          applyLanguage();
+          authToken = ''; authReady = false; isAdminUnlocked = false;
+          loginToApi('worker', '').then(function() {
+            applyLanguage();
+            renderActivities();
+          }).catch(function() {
+            setLiveStatus(false);
+            alert('Mitarbeitersitzung konnte nicht gestartet werden.');
+          });
         } else {
           document.getElementById('pinError').style.display = 'none';
           var pinEl = document.getElementById('pinInput');
@@ -1822,14 +1854,17 @@
       };
 
       function submitPinCheck() {
-        if (document.getElementById('pinInput').value.trim() === adminPin) {
+        var pin = document.getElementById("pinInput").value.trim();
+        loginToApi("employer", pin).then(function() {
           isAdminUnlocked = true;
-          document.getElementById('pinModal').classList.remove('open');
+          document.getElementById("pinModal").classList.remove("open");
+          document.getElementById("pinInput").value = "";
+          document.getElementById("pinError").style.display = "none";
           applyLanguage();
           renderActivities();
-        } else {
-          document.getElementById('pinError').style.display = 'block';
-        }
+        }).catch(function() {
+          document.getElementById("pinError").style.display = "block";
+        });
       }
       document.getElementById('pinConfirmBtn').onclick = submitPinCheck;
       document.getElementById('pinInput').onkeydown = function(e) {
@@ -1840,13 +1875,26 @@
       };
 
       document.getElementById('changePinBtn').onclick = function() {
-        var np = prompt('Neue Arbeitgeber-PIN (mind. 4 Zeichen):', adminPin);
-        if (np && np.trim().length >= 4) {
-          adminPin = np.trim();
-          saveLocalCache();
-          sendLiveAction({ type: "changePin", newPin: adminPin });
-          alert('Neue PIN gespeichert und auf alle Chef-Geräte übertragen.');
+        var np = prompt('Neue Chef-PIN (6 bis 12 Ziffern):');
+        if (!np) return;
+        np = np.trim();
+        if (!/^[0-9]{6,12}$/.test(np)) {
+          alert('Bitte 6 bis 12 Ziffern eingeben.');
+          return;
         }
+        authRequest({ type: 'setPin', token: authToken, newPin: np })
+          .then(function(json) {
+            if (json && json.ok) {
+              authToken = ''; authReady = false; isAdminUnlocked = false;
+              document.getElementById('pinInput').value = '';
+              applyLanguage();
+              alert('Chef-PIN geändert. Du bist wieder im Mitarbeitermodus.');
+              startWorkerSession();
+            } else {
+              alert('PIN konnte nicht geändert werden: ' + ((json && json.error) || 'Fehler'));
+            }
+          })
+          .catch(function() { alert('Server nicht erreichbar.'); });
       };
 
       document.getElementById('boxCancelBtn').onclick = function() {
@@ -1908,8 +1956,8 @@
       };
 
       applyLanguage();
-      fetchLiveState();
-      setInterval(fetchLiveState, 12000);
+      if (apiUrl && userName) startWorkerSession();
+      else setLiveStatus(false);
     })();
   </script>
 </body>
